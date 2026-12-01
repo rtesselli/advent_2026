@@ -11,6 +11,7 @@ def day01_part1(data: list[int]) -> int:
     counter = Counter(data)
     return prod(value for value, freq in counter.most_common()[:3])
 
+
 def day01_part2(data: list[int]) -> int:
     counter = Counter(data)
     return prod(value for value, freq in counter.most_common()[-3:])
