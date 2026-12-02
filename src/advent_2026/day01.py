@@ -2,6 +2,7 @@ from collections import Counter
 from pathlib import Path
 from math import prod
 
+
 def load_values() -> list[int]:
     lines = Path("data/day01.txt").read_text().splitlines()
     return [int(line) for line in lines]

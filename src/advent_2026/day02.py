@@ -1,6 +1,7 @@
 from pathlib import Path
 from collections import Counter
 
+
 def read_program() -> str:
     return Path("data/day02.txt").read_text().splitlines()[0]
 
@@ -22,6 +23,7 @@ def day02_part1(program: str) -> int:
         curr_index = next_index
     return distance
 
+
 def day02_part2(program: str) -> int:
     distance = 0
     curr_index = 0
@@ -39,8 +41,6 @@ def day02_part2(program: str) -> int:
             counts.pop(best_command)
         curr_index = command_to_index[best_command]
     return distance
-
-
 
 
 if __name__ == '__main__':
