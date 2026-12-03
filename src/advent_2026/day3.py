@@ -66,6 +66,6 @@ def part2(trees: list[Point]) -> int:
 
 if __name__ == '__main__':
     tree_map = load_map()
-    # print(part1(tree_map))
+    print(part1(tree_map))
     tree_coordinates = to_coordinates(tree_map)
     print(part2(tree_coordinates))
