@@ -12,7 +12,7 @@ def get_distance(next_index: int, curr_index: int) -> int:
     return 6 - curr_index + next_index
 
 
-def day02_part1(program: str) -> int:
+def part1(program: str) -> int:
     distance = 0
     curr_index = 0
     pattern = "roygbv"
@@ -24,7 +24,7 @@ def day02_part1(program: str) -> int:
     return distance
 
 
-def day02_part2(program: str) -> int:
+def part2(program: str) -> int:
     distance = 0
     curr_index = 0
     pattern = "roygbv"
@@ -45,5 +45,5 @@ def day02_part2(program: str) -> int:
 
 if __name__ == '__main__':
     code = read_program()
-    print(day02_part1(code))
-    print(day02_part2(code))
+    print(part1(code))
+    print(part2(code))
