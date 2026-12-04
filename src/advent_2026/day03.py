@@ -32,8 +32,8 @@ def part1(trees: np.ndarray) -> int:
     return squares
 
 
-def to_coordinates(matrix: np.ndarray) -> list[Point]:
-    return [(a.item(), b.item()) for a, b in zip(*np.where(matrix))]
+def to_coordinates(matrix: np.ndarray) -> set[Point]:
+    return set((a.item(), b.item()) for a, b in zip(*np.where(matrix)))
 
 
 def orthogonal_vector(v: np.ndarray) -> np.ndarray:
@@ -44,7 +44,7 @@ def to_tuple(v: np.ndarray) -> Point:
     return v[0], v[1]
 
 
-def find_square(tree1: Point, tree2: Point, trees: list[Point]) -> Square | None:
+def find_square(tree1: Point, tree2: Point, trees: set[Point]) -> Square | None:
     delta = np.array(tree2) - np.array(tree1)
     delta_ort = orthogonal_vector(delta)
     point3 = to_tuple(np.array(tree1) + delta_ort)
@@ -56,7 +56,7 @@ def find_square(tree1: Point, tree2: Point, trees: list[Point]) -> Square | None
     return frozenset([tree1, tree2, point3, point4])
 
 
-def part2(trees: list[Point]) -> int:
+def part2(trees: set[Point]) -> int:
     squares = set()
     for tree1, tree2 in tqdm(combinations(trees, 2)):
         if square_candidate := find_square(tree1, tree2, trees):
