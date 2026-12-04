@@ -23,6 +23,12 @@ def part1(strings: list[str]) -> int:
     return sum(find_min_len(line) for line in strings)
 
 
+def part2(strings: list[str]) -> int:
+    big_string = "".join(strings)
+    return find_min_len(big_string)
+
+
 if __name__ == '__main__':
     lines = load_strings()
     print(part1(lines))
+    print(part2(lines))
