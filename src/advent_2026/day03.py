@@ -4,8 +4,8 @@ from scipy.signal import convolve2d
 from itertools import combinations
 from tqdm import tqdm
 
-Point = tuple[int, int]
-Square = frozenset[Point]
+type Point = tuple[int, int]
+type Square = frozenset[Point]
 
 
 def load_map(test="") -> np.ndarray:

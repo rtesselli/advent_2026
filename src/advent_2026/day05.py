@@ -3,7 +3,7 @@ from typing import Callable
 from functools import partial
 import re
 
-Command = Callable[[int], int]
+type Command = Callable[[int], int]
 
 
 def number_fn(x: int, acc: int) -> int:
