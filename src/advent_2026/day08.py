@@ -22,11 +22,11 @@ def sequence_generator(seed: str):
         curr_len += 1
 
 
-def part1(seed: str, pwd_start: int, pwd_len: int) -> str:
+def part1(str_seed: str, pwd_start: int, pwd_len: int) -> str:
     pwd = []
-    pwd_start -= len(seed) + 1
-    for idx, c in enumerate(sequence_generator(seed)):
-        if idx >= pwd_start and idx < pwd_start + pwd_len:
+    pwd_start -= len(str_seed) + 1
+    for idx, c in enumerate(sequence_generator(str_seed)):
+        if pwd_start <= idx < pwd_start + pwd_len:
             pwd.append(c)
         if len(pwd) == pwd_len:
             return "".join(pwd)
@@ -35,5 +35,4 @@ def part1(seed: str, pwd_start: int, pwd_len: int) -> str:
 
 if __name__ == '__main__':
     data = load_data()
-    print(data)
     print(part1(*data))
