@@ -1,4 +1,5 @@
 from pathlib import Path
+import math
 
 
 def load_data() -> tuple[str, int, int]:
@@ -33,6 +34,20 @@ def part1(str_seed: str, pwd_start: int, pwd_len: int) -> str:
     return ""
 
 
+def part2(str_seed: str, pwd_start: int, pwd_len: int) -> str:
+    pwd_start += 100000000000000
+    out = []
+    for i in range(pwd_start - 1, pwd_start + pwd_len - 1):
+        while i >= len(str_seed):
+            group_index = math.floor(-1 / 2 + math.sqrt(1 / 4 + 2 * (i - len(str_seed))))
+            group_start = (group_index ** 2 + group_index) // 2 + len(str_seed)
+            offset = i - group_start
+            i = group_index + (group_index - offset)
+        out.append(str_seed[i])
+    return "".join(out)
+
+
 if __name__ == '__main__':
     data = load_data()
     print(part1(*data))
+    print(part2(*data))
