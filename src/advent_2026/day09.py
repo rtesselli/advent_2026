@@ -170,12 +170,7 @@ def partial_board_fix(board: Board) -> Board:
         set_neighbors(symbol, x, y)
 
     initialize_board()
-    print("AFTER INIT")
-    print(board)
     queue = fill_ready()
-    print("AFTER FIRST FILL")
-    print(board)
-    iteration = 0
     while queue:
         x, y = queue.pop()
         for neighbor in neighbor_points(x, y):
@@ -185,9 +180,6 @@ def partial_board_fix(board: Board) -> Board:
                 if new_symbol:
                     set_symbol(new_symbol, x_neighbor, y_neighbor)
                     queue.add(neighbor)
-        print(f"ITERATION: {iteration}")
-        print(board)
-        iteration += 1
     return board
 
 
