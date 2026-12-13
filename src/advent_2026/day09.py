@@ -304,41 +304,50 @@ def find_cycle(board: Board, start: Point) -> list[Point] | None:
     return steps
 
 
-def board_size(board: Board) -> int:
+def get_board_size(board: Board) -> int:
     return sum(v.symbol != "#" for k, v in board.points.items())
 
 
 def part2(board: Board) -> int:
     def solve_full(curr_board: Board) -> Board | None:
-        #print(sum(v.symbol == "." for k, v in curr_board.points.items()))
         to_try = [
             point
             for point, data in curr_board.points.items()
             if data.symbol == '.'
         ]
+        print(f"To try: {len(to_try)}")
         if not to_try:
             cycle = find_cycle(curr_board, (0, 0))
-            if cycle and len(cycle) == board_size(curr_board):
+            if cycle and len(cycle) == board_size:
                 return curr_board
             return None
-        for point in to_try:
+        for idx, point in enumerate(to_try):
             x, y = point
+            print(f"Trial {idx}, point: {point}")
             for symbol in possible_symbols(curr_board, point):
+                print(f"Trying: {symbol}")
                 copied_board = deepcopy(curr_board)
                 copied_board = set_symbol(copied_board, symbol, x, y)
                 copied_board = solve({point}, copied_board)
                 cycle = find_cycle(copied_board, point)
                 if cycle:
-                    if len(cycle) == board_size(copied_board):
+                    if len(cycle) == board_size:
+                        print("Found good cycle")
                         return copied_board
+                    print("Found small cycle")
                     continue
+                print("Recurring...")
                 result = solve_full(copied_board)
+                print("Done sub-call")
                 if result is not None:
+                    print("Sub-call is good")
                     return result
-                #curr_board = copied_board
+            print(f"Explored all possible symbols for {point}")
             return None
+        print(f"Explored all points to try")
         return None
 
+    board_size = get_board_size(board)
     board = solve_full(board)
     return print_cost(board)
 
