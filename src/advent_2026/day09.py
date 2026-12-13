@@ -2,6 +2,7 @@ from pathlib import Path
 from dataclasses import dataclass
 from typing import Literal
 from copy import deepcopy
+import numpy as np
 
 type Symbol = Literal["F", "7", "L", "J", "|", "-", ".", "#"]
 type Position = Literal["up", "down", "left", "right"]
@@ -252,22 +253,91 @@ def possible_symbols(board: Board, point: Point) -> list[Symbol]:
     ]
 
 
+def step(
+    board: Board,
+    position: Point,
+    coming_from: Point | None = None,
+) -> Point | None:
+    symbol = board.points[position].symbol
+    delta = (0, 0)
+    if coming_from:
+        delta = np.array(position) - np.array(coming_from)
+        delta = (delta[0].item(), delta[1].item())
+    if symbol == "F":
+        return ((position[0], position[1] + 1)
+                if delta == (-1, 0)
+                else (position[0] + 1, position[1]))
+    elif symbol == "7":
+        return ((position[0] + 1, position[1])
+                if delta == (0, 1)
+                else (position[0], position[1] - 1))
+    elif symbol == "L":
+        return ((position[0], position[1] + 1)
+                if delta == (1, 0)
+                else (position[0] - 1, position[1]))
+    elif symbol == "J":
+        return ((position[0], position[1] - 1)
+                if delta == (1, 0)
+                else (position[0] - 1, position[1]))
+    elif symbol == "|":
+        return ((position[0] + 1, position[1])
+                if delta == (1, 0)
+                else (position[0] - 1, position[1]))
+    elif symbol == "-":
+        return ((position[0], position[1] + 1)
+                if delta == (0, 1)
+                else (position[0], position[1] - 1))
+    return None
+
+
+def find_cycle(board: Board, start: Point) -> list[Point] | None:
+    steps = [start]
+    next_position = step(board, start)
+    curr_position = start
+    while next_position != start:
+        steps.append(next_position)
+        next_ = step(board, next_position, curr_position)
+        if next_ is None:
+            return None
+        curr_position = next_position
+        next_position = next_
+    return steps
+
+
+def board_size(board: Board) -> int:
+    return sum(v.symbol != "#" for k, v in board.points.items())
+
+
 def part2(board: Board) -> int:
-    def solve_full(curr_board: Board) -> Board:
-        to_investigate = [
+    def solve_full(curr_board: Board) -> Board | None:
+        #print(sum(v.symbol == "." for k, v in curr_board.points.items()))
+        to_try = [
             point
-            for point, data in board.points.items()
+            for point, data in curr_board.points.items()
             if data.symbol == '.'
         ]
-        if not to_investigate:
-            return curr_board
-        copied_board = deepcopy(curr_board)
-        for point in to_investigate:
+        if not to_try:
+            cycle = find_cycle(curr_board, (0, 0))
+            if cycle and len(cycle) == board_size(curr_board):
+                return curr_board
+            return None
+        for point in to_try:
             x, y = point
             for symbol in possible_symbols(curr_board, point):
+                copied_board = deepcopy(curr_board)
                 copied_board = set_symbol(copied_board, symbol, x, y)
                 copied_board = solve({point}, copied_board)
-                print(copied_board)
+                cycle = find_cycle(copied_board, point)
+                if cycle:
+                    if len(cycle) == board_size(copied_board):
+                        return copied_board
+                    continue
+                result = solve_full(copied_board)
+                if result is not None:
+                    return result
+                #curr_board = copied_board
+            return None
+        return None
 
     board = solve_full(board)
     return print_cost(board)
@@ -275,5 +345,5 @@ def part2(board: Board) -> int:
 
 if __name__ == '__main__':
     circuit = load_data()
-    result = part1(circuit)
+    print(part1(circuit))
     print(part2(circuit))
