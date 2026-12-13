@@ -35,7 +35,7 @@ def load_data() -> Board:
     def make_empty_constraint() -> dict[Position, Constraint]:
         return {"up": None, "down": None, "left": None, "right": None}
 
-    lines = Path("data/day09-test.txt").read_text().splitlines()
+    lines = Path("data/day09.txt").read_text().splitlines()
     out = {}
     for row, line in enumerate(lines):
         for col, c in enumerate(line):
@@ -294,6 +294,7 @@ def find_cycle(board: Board, start: Point) -> list[Point] | None:
     steps = [start]
     next_position = step(board, start)
     curr_position = start
+    board_size = get_board_size(board)
     while next_position != start:
         steps.append(next_position)
         next_ = step(board, next_position, curr_position)
@@ -301,6 +302,8 @@ def find_cycle(board: Board, start: Point) -> list[Point] | None:
             return None
         curr_position = next_position
         next_position = next_
+        if len(steps) > board_size:
+            return None
     return steps
 
 
@@ -311,7 +314,7 @@ def get_board_size(board: Board) -> int:
 def part2(board: Board) -> int:
     def solve_full(curr_board: Board) -> Board | None:
         to_try = [
-            point
+            (point, sum(c is None for c in data.constraints.values()))
             for point, data in curr_board.points.items()
             if data.symbol == '.'
         ]
@@ -321,23 +324,45 @@ def part2(board: Board) -> int:
             if cycle and len(cycle) == board_size:
                 return curr_board
             return None
-        for idx, point in enumerate(to_try):
-            x, y = point
+        for idx, point in enumerate(sorted(to_try, key=lambda t: t[1])):
+            point, _ = point
+            (x, y) = point
             print(f"Trial {idx}, point: {point}")
             for symbol in possible_symbols(curr_board, point):
                 print(f"Trying: {symbol}")
                 copied_board = deepcopy(curr_board)
                 copied_board = set_symbol(copied_board, symbol, x, y)
-                copied_board = solve({point}, copied_board)
-                cycle = find_cycle(copied_board, point)
-                if cycle:
-                    if len(cycle) == board_size:
-                        print("Found good cycle")
-                        return copied_board
-                    print("Found small cycle")
+                if any(
+                        p for p, d in copied_board.points.items() if
+                                d.symbol == '.' and (sum(
+                                    c == 'open' for c in d.constraints.values()
+                                ) >= 3 or
+                                                     sum(
+                                                         c == 'close' for c in
+                                                                 d.constraints.values()
+                                                     ) >= 3)
+                ):
+                    continue
+                after_solve = solve({point}, deepcopy(copied_board))
+                diffs = {
+                    p
+                    for p, d in after_solve.points.items()
+                    if after_solve.points[p].symbol != copied_board.points[p].symbol
+                }
+                small_cycle_found = False
+                for p in diffs:
+                    cycle = find_cycle(after_solve, p)
+                    if cycle:
+                        if len(cycle) == board_size:
+                            print("Found good cycle")
+                            return after_solve
+                        print("Found small cycle")
+                        small_cycle_found = True
+                        break
+                if small_cycle_found:
                     continue
                 print("Recurring...")
-                result = solve_full(copied_board)
+                result = solve_full(after_solve)
                 print("Done sub-call")
                 if result is not None:
                     print("Sub-call is good")
