@@ -49,7 +49,7 @@ def load_commands() -> list[Command]:
                 fn = partial(if_less, fn, int(value))
         return fn
 
-    lines = Path("data/day10.txt").read_text().splitlines()
+    lines = Path("data/day11.txt").read_text().splitlines()
     return [
         parse(line)
         for line in lines
